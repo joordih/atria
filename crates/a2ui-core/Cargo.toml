@@ -1,0 +1,31 @@
+[package]
+name = "a2ui-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+readme = "../../README.md"
+keywords = ["a2ui", "agent", "ui", "protocol", "llm"]
+categories = ["gui", "parser-implementations"]
+description = "Pure Rust A2UI v1.0 core SDK: protocol, data model, node resolution, expressions, RPC, validation, and snapshots."
+
+[lints]
+workspace = true
+
+[dependencies]
+fancy-regex.workspace = true
+jiff.workspace = true
+jsonschema.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+unicode-ident.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+regex.workspace = true
+saphyr.workspace = true
+tempfile.workspace = true

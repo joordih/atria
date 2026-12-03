@@ -1,0 +1,281 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "quarterly_report",
+      "catalogId": "https://github.com/joordih/atria/catalogs/report/v1",
+      "dataModel": {
+        "reportTitle": "Q3 Revenue & Platform Telemetry",
+        "searchFilter": "",
+        "kpis": {
+          "arr": 4280000,
+          "arrSpark": [3100, 3250, 3490, 3810, 4050, 4280],
+          "nrr": "118%",
+          "latency": 42
+        },
+        "monthlyRevenue": [
+          { "x": "Apr", "y": 310 },
+          { "x": "May", "y": 335 },
+          { "x": "Jun", "y": 360 },
+          { "x": "Jul", "y": 392 },
+          { "x": "Aug", "y": 410 },
+          { "x": "Sep", "y": 428 }
+        ],
+        "regionMix": [
+          { "x": "North America", "y": 210 },
+          { "x": "Europe", "y": 135 },
+          { "x": "APAC", "y": 83 }
+        ],
+        "trafficUs": [
+          { "x": "W1", "y": 120 },
+          { "x": "W2", "y": 145 },
+          { "x": "W3", "y": 162 },
+          { "x": "W4", "y": 188 }
+        ],
+        "trafficEu": [
+          { "x": "W1", "y": 84 },
+          { "x": "W2", "y": 98 },
+          { "x": "W3", "y": 115 },
+          { "x": "W4", "y": 132 }
+        ],
+        "accounts": [
+          { "account": "Acme Cloud", "region": "NA", "mrr": 48500, "growth": 0.19, "status": "Active" },
+          { "account": "Nordic Systems", "region": "EU", "mrr": 36200, "growth": 0.14, "status": "Active" },
+          { "account": "Kuroshio Labs", "region": "APAC", "mrr": 29400, "growth": 0.24, "status": "Pending" },
+          { "account": "Helios Biotech", "region": "NA", "mrr": 54000, "growth": 0.08, "status": "Active" },
+          { "account": "Vanguard Logistics", "region": "EU", "mrr": 18900, "growth": -0.03, "status": "Warn" }
+        ],
+        "querySnippet": "SELECT region, SUM(mrr) AS total_mrr\nFROM subscription_snapshots\nWHERE quarter = '2026-Q3'\nGROUP BY region\nORDER BY total_mrr DESC;"
+      },
+      "components": [
+        {
+          "id": "root",
+          "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "component": "Column",
+          "children": [
+            "header_text",
+            "highlight_callout",
+            "kpi_row",
+            "tabs_section",
+            "filter_row",
+            "accounts_table",
+            "sql_code",
+            "export_row"
+          ]
+        },
+        {
+          "id": "header_text",
+          "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "component": "Text",
+          "text": {
+            "@call": "formatString",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "args": {
+              "value": "# ${/reportTitle}\nGenerated with **native GPUI** widgets and *live* local filtering."
+            }
+          }
+        },
+        {
+          "id": "highlight_callout",
+          "component": "Callout",
+          "tone": "success",
+          "title": "Net Revenue Retention Target Exceeded",
+          "body": "Enterprise expansion pushed NRR to **118%**, ahead of the Q3 operating plan."
+        },
+        {
+          "id": "kpi_row",
+          "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "component": "Row",
+          "children": ["metric_arr", "metric_nrr", "metric_latency"]
+        },
+        {
+          "id": "metric_arr",
+          "component": "Metric",
+          "label": "Annual Recurring Revenue",
+          "value": "$4.28M",
+          "delta": "+14.2%",
+          "deltaTone": "positive",
+          "sparkline": { "@path": "/kpis/arrSpark" },
+          "weight": 1
+        },
+        {
+          "id": "metric_nrr",
+          "component": "Metric",
+          "label": "Net Revenue Retention",
+          "value": { "@path": "/kpis/nrr" },
+          "delta": "+3.0pp",
+          "deltaTone": "positive",
+          "weight": 1
+        },
+        {
+          "id": "metric_latency",
+          "component": "Metric",
+          "label": "p95 Query Latency",
+          "value": { "@path": "/kpis/latency" },
+          "unit": "ms",
+          "delta": "-6ms",
+          "deltaTone": "positive",
+          "weight": 1
+        },
+        {
+          "id": "tabs_section",
+          "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "component": "Tabs",
+          "tabs": [
+            { "title": "Revenue Trend", "child": "chart_line" },
+            { "title": "Region Mix", "child": "chart_bar" },
+            { "title": "Traffic Overlay", "child": "chart_area" }
+          ]
+        },
+        {
+          "id": "chart_line",
+          "component": "Chart",
+          "kind": "line",
+          "title": "Monthly MRR ($k)",
+          "xLabel": "Month",
+          "yLabel": "USD ($k)",
+          "height": 220,
+          "series": [
+            {
+              "name": "MRR",
+              "data": { "@path": "/monthlyRevenue" },
+              "xKey": "x",
+              "yKey": "y"
+            }
+          ]
+        },
+        {
+          "id": "chart_bar",
+          "component": "Chart",
+          "kind": "bar",
+          "title": "MRR by Region ($k)",
+          "xLabel": "Region",
+          "height": 220,
+          "series": [
+            {
+              "name": "Region MRR",
+              "data": { "@path": "/regionMix" },
+              "xKey": "x",
+              "yKey": "y"
+            }
+          ]
+        },
+        {
+          "id": "chart_area",
+          "component": "Chart",
+          "kind": "area",
+          "title": "Weekly Requests (k/min) — US vs EU",
+          "xLabel": "Week",
+          "height": 220,
+          "series": [
+            {
+              "name": "North America",
+              "data": { "@path": "/trafficUs" },
+              "xKey": "x",
+              "yKey": "y",
+              "color": "#3b82f6"
+            },
+            {
+              "name": "Europe",
+              "data": { "@path": "/trafficEu" },
+              "xKey": "x",
+              "yKey": "y",
+              "color": "#10b981"
+            }
+          ]
+        },
+        {
+          "id": "filter_row",
+          "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "component": "Row",
+          "align": "end",
+          "children": ["region_filter_input", "filter_hint"]
+        },
+        {
+          "id": "region_filter_input",
+          "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "component": "TextField",
+          "label": "Filter accounts locally (zero agent traffic)",
+          "value": { "@path": "/searchFilter" },
+          "weight": 1
+        },
+        {
+          "id": "filter_hint",
+          "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "component": "Text",
+          "variant": "caption",
+          "text": "Type NA, EU, or APAC above, or sort columns below — snapshot remains unchanged."
+        },
+        {
+          "id": "accounts_table",
+          "component": "Table",
+          "title": "Enterprise Accounts",
+          "searchable": true,
+          "striped": true,
+          "height": 240,
+          "defaultSort": { "key": "mrr", "direction": "desc" },
+          "columns": [
+            { "key": "account", "label": "Account", "kind": "text", "sortable": true },
+            { "key": "region", "label": "Region", "kind": "text", "sortable": true },
+            { "key": "mrr", "label": "MRR", "kind": "currency", "sortable": true, "align": "right" },
+            { "key": "growth", "label": "QoQ Growth", "kind": "percent", "sortable": true, "align": "right" },
+            { "key": "status", "label": "Status", "kind": "badge", "sortable": true }
+          ],
+          "rows": {
+            "@call": "sort",
+            "args": {
+              "items": {
+                "@call": "filter",
+                "args": {
+                  "items": { "@path": "/accounts" },
+                  "field": "region",
+                  "op": "contains",
+                  "value": { "@path": "/searchFilter" }
+                }
+              },
+              "field": "mrr",
+              "direction": "desc"
+            }
+          }
+        },
+        {
+          "id": "sql_code",
+          "component": "CodeBlock",
+          "title": "Attribution Query",
+          "language": "sql",
+          "showLineNumbers": true,
+          "copyable": true,
+          "code": { "@path": "/querySnippet" }
+        },
+        {
+          "id": "export_row",
+          "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "component": "Row",
+          "justify": "end",
+          "children": ["request_deep_dive_btn"]
+        },
+        {
+          "id": "request_deep_dive_btn",
+          "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "component": "Button",
+          "variant": "primary",
+          "child": "request_deep_dive_lbl",
+          "action": {
+            "event": {
+              "name": "generate_cohort_breakdown",
+              "context": {
+                "filter": { "@path": "/searchFilter" }
+              }
+            }
+          }
+        },
+        {
+          "id": "request_deep_dive_lbl",
+          "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "component": "Text",
+          "text": "Ask Agent for Cohort Breakdown"
+        }
+      ]
+    }
+  }
+]

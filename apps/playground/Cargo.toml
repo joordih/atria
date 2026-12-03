@@ -1,0 +1,20 @@
+[package]
+name = "atria-playground"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Hot-reloading GPUI playground gallery for A2UI v1.0 fixtures and catalogs."
+
+[lints]
+workspace = true
+
+[dependencies]
+a2ui-core.workspace = true
+a2ui-gpui.workspace = true
+a2ui-llm.workspace = true
+gpui-kit = { workspace = true, features = ["syntect"] }
+serde_json.workspace = true
+tracing.workspace = true

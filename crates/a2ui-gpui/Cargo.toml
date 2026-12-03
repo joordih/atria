@@ -1,0 +1,34 @@
+[package]
+name = "a2ui-gpui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+readme = "../../README.md"
+keywords = ["a2ui", "gpui", "agent", "ui", "renderer"]
+categories = ["gui", "rendering"]
+description = "Native GPUI + GPUI Kit adapter and Basic/Report catalog components for A2UI v1.0."
+
+[lints]
+workspace = true
+
+[features]
+default = ["syntax"]
+syntax = ["gpui-kit/syntect", "dep:syntect", "dep:two-face"]
+
+[dependencies]
+a2ui-core.workspace = true
+gpui-kit.workspace = true
+jiff.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+syntect = { workspace = true, optional = true }
+tracing.workspace = true
+two-face = { workspace = true, optional = true }
+
+[dev-dependencies]
+gpui-kit = { workspace = true, features = ["test-support"] }
+saphyr.workspace = true
+tempfile.workspace = true

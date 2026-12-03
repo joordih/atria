@@ -1,0 +1,262 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "atria_overview",
+      "catalogId": "https://github.com/joordih/atria/catalogs/report/v1",
+      "components": [
+        {
+          "id": "root",
+          "component": "Page",
+          "accent": "teal",
+          "children": [
+            "hero",
+            "sec_numbers",
+            "sec_how",
+            "sec_crates",
+            "sec_try",
+            "sources"
+          ]
+        },
+        {
+          "id": "hero",
+          "component": "Hero",
+          "eyebrow": "atria · A2UI v1.0 for GPUI",
+          "title": "Agent-made artifacts, painted natively",
+          "lede": "An agent describes a document as A2UI JSON through tool calls. atria validates it against a catalog and renders it with GPUI: no webview, no HTML, no code execution."
+        },
+        {
+          "id": "sec_numbers",
+          "component": "Section",
+          "title": "At a glance",
+          "description": "Counted from this repository.",
+          "children": [
+            "numbers_grid"
+          ]
+        },
+        {
+          "id": "numbers_grid",
+          "component": "Grid",
+          "columns": 4,
+          "children": [
+            "m_crates",
+            "m_components",
+            "m_tests",
+            "m_rs"
+          ]
+        },
+        {
+          "id": "m_crates",
+          "component": "Metric",
+          "label": "Library crates",
+          "value": "3",
+          "delta": "core · llm · gpui",
+          "deltaTone": "neutral"
+        },
+        {
+          "id": "m_components",
+          "component": "Metric",
+          "label": "Catalog components",
+          "value": "27",
+          "delta": "18 Basic + 9 Report",
+          "deltaTone": "neutral"
+        },
+        {
+          "id": "m_tests",
+          "component": "Metric",
+          "label": "Tests",
+          "value": "56",
+          "delta": "incl. upstream conformance",
+          "deltaTone": "positive"
+        },
+        {
+          "id": "m_rs",
+          "component": "Metric",
+          "label": "Lines of Rust",
+          "value": "26k",
+          "delta": "no unsafe",
+          "deltaTone": "neutral"
+        },
+        {
+          "id": "sec_how",
+          "component": "Section",
+          "title": "How an artifact is born",
+          "description": "The agent never writes UI code. It calls a tool; the host checks every message before anything is drawn.",
+          "children": [
+            "how_grid",
+            "how_note"
+          ]
+        },
+        {
+          "id": "how_grid",
+          "component": "Grid",
+          "columns": 3,
+          "children": [
+            "c_tool",
+            "c_validate",
+            "c_render"
+          ]
+        },
+        {
+          "id": "c_tool",
+          "component": "Card",
+          "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "child": "c_tool_col"
+        },
+        {
+          "id": "c_tool_col",
+          "component": "Column",
+          "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "children": [
+            "c_tool_h",
+            "c_tool_b"
+          ]
+        },
+        {
+          "id": "c_tool_h",
+          "component": "Text",
+          "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "text": "### 1. Tool call"
+        },
+        {
+          "id": "c_tool_b",
+          "component": "Text",
+          "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "text": "The agent calls `create_artifact` or `update_artifact` with A2UI messages. The tool schema and the system prompt are generated from the same catalogs.",
+          "variant": "body"
+        },
+        {
+          "id": "c_validate",
+          "component": "Card",
+          "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "child": "c_validate_col"
+        },
+        {
+          "id": "c_validate_col",
+          "component": "Column",
+          "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "children": [
+            "c_validate_h",
+            "c_validate_b"
+          ]
+        },
+        {
+          "id": "c_validate_h",
+          "component": "Text",
+          "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "text": "### 2. Validation"
+        },
+        {
+          "id": "c_validate_b",
+          "component": "Text",
+          "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "text": "Messages are checked against the catalog, the protocol schema and size limits. Errors come back as structured JSON with a path and a hint, so the agent can fix them on its next turn.",
+          "variant": "body"
+        },
+        {
+          "id": "c_render",
+          "component": "Card",
+          "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "child": "c_render_col"
+        },
+        {
+          "id": "c_render_col",
+          "component": "Column",
+          "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "children": [
+            "c_render_h",
+            "c_render_b"
+          ]
+        },
+        {
+          "id": "c_render_h",
+          "component": "Text",
+          "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "text": "### 3. Native render"
+        },
+        {
+          "id": "c_render_b",
+          "component": "Text",
+          "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "text": "`A2uiRuntime` keeps every surface and its data model; `SurfaceView` paints it with GPUI components. Local UI state such as typed filters never leaves the host.",
+          "variant": "body"
+        },
+        {
+          "id": "how_note",
+          "component": "Callout",
+          "tone": "info",
+          "title": "Versioned and replayable",
+          "body": "Every accepted change is stored as an immutable snapshot with a canonical hash. Restoring a version is atomic, and a stale update gets VERSION_CONFLICT instead of overwriting newer work."
+        },
+        {
+          "id": "sec_crates",
+          "component": "Section",
+          "title": "Three crates, clear layers",
+          "description": "Only the renderer depends on GPUI, so hosts can validate and store artifacts anywhere.",
+          "children": [
+            "crates_table"
+          ]
+        },
+        {
+          "id": "crates_table",
+          "component": "Table",
+          "columns": [
+            {
+              "key": "crate",
+              "label": "Crate"
+            },
+            {
+              "key": "role",
+              "label": "Role"
+            },
+            {
+              "key": "deps",
+              "label": "Depends on GPUI"
+            }
+          ],
+          "rows": [
+            {
+              "crate": "a2ui-core",
+              "role": "Protocol, data model, expressions, validation, snapshots",
+              "deps": "No"
+            },
+            {
+              "crate": "a2ui-llm",
+              "role": "Tool definitions, prompt, retry loop, artifact store",
+              "deps": "No"
+            },
+            {
+              "crate": "a2ui-gpui",
+              "role": "Runtime entity, SurfaceView, Basic and Report catalogs",
+              "deps": "Yes"
+            }
+          ]
+        },
+        {
+          "id": "sec_try",
+          "component": "Section",
+          "title": "Try it",
+          "description": "The playground hot-reloads a fixture file as you edit it.",
+          "children": [
+            "try_cmd"
+          ]
+        },
+        {
+          "id": "try_cmd",
+          "component": "CodeBlock",
+          "title": "Open this page in the playground",
+          "language": "bash",
+          "copyable": true,
+          "code": "cargo run -p atria-playground -- fixtures/atria_overview.json"
+        },
+        {
+          "id": "sources",
+          "component": "Text",
+          "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "text": "Figures counted on 2026-12-03 from crates/, apps/ and evals/.",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

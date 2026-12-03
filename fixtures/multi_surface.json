@@ -1,0 +1,68 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "surface_summary",
+      "catalogId": "https://github.com/joordih/atria/catalogs/report/v1",
+      "dataModel": {
+        "uptime": "99.98%"
+      },
+      "components": [
+        {
+          "id": "root",
+          "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "component": "Column",
+          "children": ["summary_callout", "uptime_metric"]
+        },
+        {
+          "id": "summary_callout",
+          "component": "Callout",
+          "tone": "info",
+          "title": "Surface A — Fleet Health",
+          "body": "Two surfaces coexist inside the same `Entity<A2uiRuntime>` without global state."
+        },
+        {
+          "id": "uptime_metric",
+          "component": "Metric",
+          "label": "Rolling 30d Uptime",
+          "value": { "@path": "/uptime" },
+          "delta": "+0.04%",
+          "deltaTone": "positive"
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "surface_incidents",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+      "dataModel": {
+        "ack": false
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "child": "incident_col"
+        },
+        {
+          "id": "incident_col",
+          "component": "Column",
+          "children": ["incident_title", "ack_box"]
+        },
+        {
+          "id": "incident_title",
+          "component": "Text",
+          "text": "Surface B — Secondary Artifact Panel"
+        },
+        {
+          "id": "ack_box",
+          "component": "CheckBox",
+          "label": "Acknowledge incident drill",
+          "value": { "@path": "/ack" }
+        }
+      ]
+    }
+  }
+]

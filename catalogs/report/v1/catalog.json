@@ -1,0 +1,541 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/joordih/atria/catalogs/report/v1",
+  "protocolVersion": "1.0",
+  "title": "Atria Report Catalog v1",
+  "description": "Report and analytical artifact catalog for A2UI v1.0 rendered natively with GPUI Kit.",
+  "catalogId": "https://github.com/joordih/atria/catalogs/report/v1",
+  "instructions": "Use the Atria Report Catalog alongside the Basic Catalog for analytical reports, dashboards, KPI summaries, data tables, charts, code listings, and callouts.\n\n## Report Catalog Guidelines\n\n1. Chart series constraint (v1): `kind: \"line\"` and `kind: \"bar\"` support ONLY 1 series in `series` (`series` length MUST equal 1). To plot multiple overlapping series, use `kind: \"area\"` or split into separate `Chart` components.\n2. Tables: Bind `rows` to a JSON Pointer (e.g. `{\"@path\": \"/transactions\"}`) or a collection function (`filter`, `sort`, `slice`). Columns support `kind` (`text`, `number`, `currency`, `percent`, `date`, `badge`) and native `sortable: true`.\n3. Local interactivity: Use collection functions (`filter`, `sort`, `groupBy`, `sum`, `avg`, `count`, `slice`) with UI state paths so user filtering/sorting runs locally without round-trips to the agent.\n4. CodeBlock: Set `language` (e.g. `rust`, `python`, `sql`, `json`) and `code`. Highlighting runs off the UI thread.\n5. Callout: Use `tone` (`info`, `warn`, `error`, `success`) for highlighted takeaways or alerts. Keep `body` to 1-3 sentences.\n6. Headings: the Basic `Text` variants are only `body` and `caption`; write titles as Markdown headings inside `text`. A page rooted in `Page` opens with its `Hero` and never adds a separate `# ` title; otherwise start the surface with a `Text` whose text is a level-1 heading (e.g. `# Quarterly revenue`). Use `### ` for the title inside a `Card`, and put sources in a short `caption` Text at the end of the page.\n7. Table `defaultSort` is `{\"key\": \"<column key>\", \"direction\": \"asc\" | \"desc\"}`; no other fields are allowed.\n8. Composition: build every page as a document, not a dashboard. Root it in a `Page` (pick an `accent` that fits the subject), open it with a `Hero`, then group content into `Section`s. Use `Grid` for side-by-side cards or metrics instead of long rows. Prefer prose and a few strong numbers over many small widgets.",
+  "components": {
+    "Chart": {
+      "type": "object",
+      "description": "Renders a native GPUI chart (line, bar, or multi-series area).",
+      "properties": {
+        "component": {
+          "const": "Chart"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["line", "bar", "area"],
+          "description": "Chart visualization type. 'line' and 'bar' accept 1 series in v1; 'area' supports multiple overlapping series."
+        },
+        "title": {
+          "$ref": "common_types.json#/$defs/DynamicString"
+        },
+        "series": {
+          "type": "array",
+          "minItems": 1,
+          "description": "List of series definitions. Must contain exactly 1 entry when kind is 'line' or 'bar'.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "$ref": "common_types.json#/$defs/DynamicString"
+              },
+              "data": {
+                "$ref": "common_types.json#/$defs/DynamicValue",
+                "description": "Array of point objects or numbers."
+              },
+              "xKey": {
+                "type": "string",
+                "default": "x"
+              },
+              "yKey": {
+                "type": "string",
+                "default": "y"
+              },
+              "color": {
+                "type": "string",
+                "description": "Optional hex color override (e.g. '#3b82f6')."
+              }
+            },
+            "required": ["name", "data"],
+            "additionalProperties": false
+          }
+        },
+        "xLabel": {
+          "$ref": "common_types.json#/$defs/DynamicString"
+        },
+        "yLabel": {
+          "$ref": "common_types.json#/$defs/DynamicString"
+        },
+        "height": {
+          "type": "number",
+          "minimum": 80,
+          "default": 260
+        },
+        "showGrid": {
+          "type": "boolean",
+          "default": true
+        },
+        "showLegend": {
+          "type": "boolean",
+          "default": true
+        },
+        "weight": {
+          "$ref": "#/$defs/Weight"
+        }
+      },
+      "required": ["component", "kind", "series"],
+      "additionalProperties": false
+    },
+    "Metric": {
+      "type": "object",
+      "description": "KPI metric card with value, optional unit, delta badge, and optional sparkline.",
+      "properties": {
+        "component": {
+          "const": "Metric"
+        },
+        "label": {
+          "$ref": "common_types.json#/$defs/DynamicString"
+        },
+        "value": {
+          "$ref": "common_types.json#/$defs/DynamicValue"
+        },
+        "unit": {
+          "$ref": "common_types.json#/$defs/DynamicString"
+        },
+        "delta": {
+          "$ref": "common_types.json#/$defs/DynamicString"
+        },
+        "deltaTone": {
+          "type": "string",
+          "enum": ["positive", "negative", "neutral"],
+          "default": "neutral"
+        },
+        "sparkline": {
+          "$ref": "common_types.json#/$defs/DynamicValue",
+          "description": "Optional array of numeric values for a compact inline sparkline."
+        },
+        "weight": {
+          "$ref": "#/$defs/Weight"
+        }
+      },
+      "required": ["component", "label", "value"],
+      "additionalProperties": false
+    },
+    "Table": {
+      "type": "object",
+      "description": "Virtualized data table with typed, sortable columns bound to a data model array.",
+      "properties": {
+        "component": {
+          "const": "Table"
+        },
+        "title": {
+          "$ref": "common_types.json#/$defs/DynamicString"
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "label": {
+                "$ref": "common_types.json#/$defs/DynamicString"
+              },
+              "kind": {
+                "type": "string",
+                "enum": ["text", "number", "currency", "percent", "date", "badge"],
+                "default": "text"
+              },
+              "sortable": {
+                "type": "boolean",
+                "default": true
+              },
+              "align": {
+                "type": "string",
+                "enum": ["left", "center", "right"]
+              },
+              "width": {
+                "type": "number",
+                "minimum": 40
+              }
+            },
+            "required": ["key", "label"],
+            "additionalProperties": false
+          }
+        },
+        "rows": {
+          "$ref": "common_types.json#/$defs/DynamicValue",
+          "description": "Array of row objects (typically a @path binding or collection function result)."
+        },
+        "defaultSort": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "direction": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "asc"
+            }
+          },
+          "required": ["key"],
+          "additionalProperties": false
+        },
+        "searchable": {
+          "type": "boolean",
+          "default": false
+        },
+        "striped": {
+          "type": "boolean",
+          "default": true
+        },
+        "height": {
+          "type": "number",
+          "minimum": 120,
+          "default": 320
+        },
+        "weight": {
+          "$ref": "#/$defs/Weight"
+        }
+      },
+      "required": ["component", "columns", "rows"],
+      "additionalProperties": false
+    },
+    "CodeBlock": {
+      "type": "object",
+      "description": "Read-only syntax-highlighted code block with copy button and optional line numbers.",
+      "properties": {
+        "component": {
+          "const": "CodeBlock"
+        },
+        "code": {
+          "$ref": "common_types.json#/$defs/DynamicString"
+        },
+        "language": {
+          "$ref": "common_types.json#/$defs/DynamicString"
+        },
+        "title": {
+          "$ref": "common_types.json#/$defs/DynamicString"
+        },
+        "showLineNumbers": {
+          "type": "boolean",
+          "default": true
+        },
+        "copyable": {
+          "type": "boolean",
+          "default": true
+        },
+        "maxLines": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "weight": {
+          "$ref": "#/$defs/Weight"
+        }
+      },
+      "required": ["component", "code"],
+      "additionalProperties": false
+    },
+    "Page": {
+      "type": "object",
+      "description": "Editorial page container. Use it as the root of every artifact page: it lays out its children as a document and sets the accent color used by Hero, Section and other components inside it.",
+      "properties": {
+        "component": { "const": "Page" },
+        "accent": {
+          "type": "string",
+          "description": "Accent color for the whole page. Pick one that fits the subject.",
+          "enum": ["indigo", "blue", "teal", "emerald", "amber", "orange", "rose", "violet", "slate"],
+          "default": "indigo"
+        },
+        "children": { "$ref": "common_types.json#/$defs/ChildList" }
+      },
+      "required": ["component", "children"],
+      "additionalProperties": false
+    },
+    "Hero": {
+      "type": "object",
+      "description": "Cover block that opens a page: a short uppercase eyebrow, a large title and a one or two sentence lede.",
+      "properties": {
+        "component": { "const": "Hero" },
+        "eyebrow": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "title": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "lede": { "$ref": "common_types.json#/$defs/DynamicString" }
+      },
+      "required": ["component", "title"],
+      "additionalProperties": false
+    },
+    "Section": {
+      "type": "object",
+      "description": "Titled section of a page with an optional one-line description, stacking its children vertically.",
+      "properties": {
+        "component": { "const": "Section" },
+        "title": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "description": { "$ref": "common_types.json#/$defs/DynamicString" },
+        "children": { "$ref": "common_types.json#/$defs/ChildList" }
+      },
+      "required": ["component", "title", "children"],
+      "additionalProperties": false
+    },
+    "Grid": {
+      "type": "object",
+      "description": "Equal-width columns. Children fill the grid left to right, top to bottom.",
+      "properties": {
+        "component": { "const": "Grid" },
+        "columns": { "type": "integer", "minimum": 2, "maximum": 4, "default": 3 },
+        "children": { "$ref": "common_types.json#/$defs/ChildList" }
+      },
+      "required": ["component", "children"],
+      "additionalProperties": false
+    },
+    "Callout": {
+      "type": "object",
+      "description": "Highlighted callout banner for insights, warnings, errors, or confirmations.",
+      "properties": {
+        "component": {
+          "const": "Callout"
+        },
+        "tone": {
+          "type": "string",
+          "enum": ["info", "warn", "error", "success"],
+          "default": "info"
+        },
+        "title": {
+          "$ref": "common_types.json#/$defs/DynamicString"
+        },
+        "body": {
+          "$ref": "common_types.json#/$defs/DynamicString"
+        },
+        "weight": {
+          "$ref": "#/$defs/Weight"
+        }
+      },
+      "required": ["component", "tone", "body"],
+      "additionalProperties": false
+    }
+  },
+  "functions": {
+    "filter": {
+      "type": "object",
+      "description": "Filters an array of objects using closed deterministic operators (eq, contains, range, in).",
+      "returnType": "array",
+      "allowedCallers": "rendererOnly",
+      "properties": {
+        "@call": {
+          "const": "filter"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "$ref": "common_types.json#/$defs/DynamicValue"
+            },
+            "field": {
+              "$ref": "common_types.json#/$defs/DynamicString"
+            },
+            "op": {
+              "type": "string",
+              "enum": ["eq", "contains", "range", "in"]
+            },
+            "value": {
+              "$ref": "common_types.json#/$defs/DynamicValue"
+            },
+            "min": {
+              "$ref": "common_types.json#/$defs/DynamicNumber"
+            },
+            "max": {
+              "$ref": "common_types.json#/$defs/DynamicNumber"
+            }
+          },
+          "required": ["items", "field", "op"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["@call", "args"]
+    },
+    "sort": {
+      "type": "object",
+      "description": "Sorts an array of items or objects by an optional field and direction.",
+      "returnType": "array",
+      "allowedCallers": "rendererOnly",
+      "properties": {
+        "@call": {
+          "const": "sort"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "$ref": "common_types.json#/$defs/DynamicValue"
+            },
+            "field": {
+              "$ref": "common_types.json#/$defs/DynamicString"
+            },
+            "direction": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "asc"
+            }
+          },
+          "required": ["items"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["@call", "args"]
+    },
+    "groupBy": {
+      "type": "object",
+      "description": "Groups an array of objects by a field value into an object mapping group keys to item arrays (capped at Limits.max_group_by_groups).",
+      "returnType": "object",
+      "allowedCallers": "rendererOnly",
+      "properties": {
+        "@call": {
+          "const": "groupBy"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "$ref": "common_types.json#/$defs/DynamicValue"
+            },
+            "field": {
+              "$ref": "common_types.json#/$defs/DynamicString"
+            }
+          },
+          "required": ["items", "field"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["@call", "args"]
+    },
+    "sum": {
+      "type": "object",
+      "description": "Computes the numeric sum of an array of numbers or of a numeric field across objects.",
+      "returnType": "number",
+      "allowedCallers": "rendererOnly",
+      "properties": {
+        "@call": {
+          "const": "sum"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "$ref": "common_types.json#/$defs/DynamicValue"
+            },
+            "field": {
+              "$ref": "common_types.json#/$defs/DynamicString"
+            }
+          },
+          "required": ["items"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["@call", "args"]
+    },
+    "avg": {
+      "type": "object",
+      "description": "Computes the arithmetic mean of an array of numbers or of a numeric field across objects.",
+      "returnType": "number",
+      "allowedCallers": "rendererOnly",
+      "properties": {
+        "@call": {
+          "const": "avg"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "$ref": "common_types.json#/$defs/DynamicValue"
+            },
+            "field": {
+              "$ref": "common_types.json#/$defs/DynamicString"
+            }
+          },
+          "required": ["items"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["@call", "args"]
+    },
+    "count": {
+      "type": "object",
+      "description": "Returns the number of items in an array or keys in an object.",
+      "returnType": "number",
+      "allowedCallers": "rendererOnly",
+      "properties": {
+        "@call": {
+          "const": "count"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "$ref": "common_types.json#/$defs/DynamicValue"
+            }
+          },
+          "required": ["items"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["@call", "args"]
+    },
+    "slice": {
+      "type": "object",
+      "description": "Returns a subslice of an array from start (inclusive) to end (exclusive).",
+      "returnType": "array",
+      "allowedCallers": "rendererOnly",
+      "properties": {
+        "@call": {
+          "const": "slice"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "$ref": "common_types.json#/$defs/DynamicValue"
+            },
+            "start": {
+              "$ref": "common_types.json#/$defs/DynamicNumber",
+              "default": 0
+            },
+            "end": {
+              "$ref": "common_types.json#/$defs/DynamicNumber"
+            }
+          },
+          "required": ["items"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["@call", "args"]
+    }
+  },
+  "$defs": {
+    "anyComponent": {
+      "oneOf": [
+        { "$ref": "#/components/Chart" },
+        { "$ref": "#/components/Metric" },
+        { "$ref": "#/components/Table" },
+        { "$ref": "#/components/CodeBlock" },
+        { "$ref": "#/components/Callout" },
+        { "$ref": "#/components/Page" },
+        { "$ref": "#/components/Hero" },
+        { "$ref": "#/components/Section" },
+        { "$ref": "#/components/Grid" }
+      ],
+      "discriminator": {
+        "propertyName": "component"
+      }
+    },
+    "anyFunction": {
+      "oneOf": [
+        { "$ref": "#/functions/filter" },
+        { "$ref": "#/functions/sort" },
+        { "$ref": "#/functions/groupBy" },
+        { "$ref": "#/functions/sum" },
+        { "$ref": "#/functions/avg" },
+        { "$ref": "#/functions/count" },
+        { "$ref": "#/functions/slice" }
+      ]
+    },
+    "Weight": {
+      "type": "number",
+      "description": "Relative weight within a Row or Column."
+    }
+  }
+}

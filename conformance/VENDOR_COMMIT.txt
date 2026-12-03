@@ -1,0 +1,9 @@
+repository: https://github.com/a2ui-project/a2ui
+commit: 9c3b32bc9359327f03236395bc2586127b8088eb
+vendored_at: 2026-12-03
+paths:
+  - specification/v1_0/json/
+  - catalogs/basic/v1/catalog.json
+  - conformance/core/
+  - conformance/adapter/
+  - conformance/test_data/

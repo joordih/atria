@@ -1,0 +1,233 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "basic_gallery",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+      "dataModel": {
+        "username": "ada_lovelace",
+        "bio": "Mathematician & analytical engine programmer",
+        "agreeTerms": true,
+        "role": ["engineer"],
+        "confidence": 72,
+        "scheduledDate": "2026-12-15",
+        "checklist": [
+          { "label": "Strict v1.0 schema compliance" },
+          { "label": "Zero unsafe or unwrap in runtime" },
+          { "label": "Focus survives agent updates" }
+        ],
+        "submitCount": 0
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "top_card",
+            "divider_main",
+            "tabs_demo",
+            "media_row",
+            "modal_demo",
+            "checklist_section"
+          ]
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "# Basic Catalog v1 Gallery\nDemonstrating all **18 standard components** rendered natively in GPUI."
+        },
+        {
+          "id": "top_card",
+          "component": "Card",
+          "child": "card_body"
+        },
+        {
+          "id": "card_body",
+          "component": "Row",
+          "align": "center",
+          "children": ["icon_lucide", "icon_custom_svg", "card_caption"]
+        },
+        {
+          "id": "icon_lucide",
+          "component": "Icon",
+          "name": "settings"
+        },
+        {
+          "id": "icon_custom_svg",
+          "component": "Icon",
+          "name": {
+            "svgPath": "M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"
+          }
+        },
+        {
+          "id": "card_caption",
+          "component": "Text",
+          "text": "Named Lucide icons + validated `svgPath` render cleanly alongside native Cards."
+        },
+        {
+          "id": "divider_main",
+          "component": "Divider",
+          "axis": "horizontal"
+        },
+        {
+          "id": "tabs_demo",
+          "component": "Tabs",
+          "tabs": [
+            { "title": "Inputs & Controls", "child": "inputs_col" },
+            { "title": "Image Showcase", "child": "image_preview" }
+          ]
+        },
+        {
+          "id": "inputs_col",
+          "component": "Column",
+          "children": [
+            "input_username",
+            "input_bio",
+            "checkbox_terms",
+            "picker_role",
+            "slider_confidence",
+            "date_input",
+            "submit_btn"
+          ]
+        },
+        {
+          "id": "input_username",
+          "component": "TextField",
+          "label": "Username",
+          "value": { "@path": "/username" }
+        },
+        {
+          "id": "input_bio",
+          "component": "TextField",
+          "label": "Notes",
+          "variant": "longText",
+          "value": { "@path": "/bio" }
+        },
+        {
+          "id": "checkbox_terms",
+          "component": "CheckBox",
+          "label": "Enable strict local state isolation",
+          "value": { "@path": "/agreeTerms" }
+        },
+        {
+          "id": "picker_role",
+          "component": "ChoicePicker",
+          "label": "Primary Role",
+          "variant": "mutuallyExclusive",
+          "displayStyle": "chips",
+          "value": { "@path": "/role" },
+          "options": [
+            { "label": "Engineer", "value": "engineer" },
+            { "label": "Analyst", "value": "analyst" },
+            { "label": "Designer", "value": "designer" }
+          ]
+        },
+        {
+          "id": "slider_confidence",
+          "component": "Slider",
+          "label": "Confidence (%)",
+          "min": 0,
+          "max": 100,
+          "value": { "@path": "/confidence" }
+        },
+        {
+          "id": "date_input",
+          "component": "DateTimeInput",
+          "enableDate": true,
+          "enableTime": false,
+          "value": { "@path": "/scheduledDate" }
+        },
+        {
+          "id": "submit_btn",
+          "component": "Button",
+          "variant": "primary",
+          "child": "submit_btn_lbl",
+          "action": {
+            "event": {
+              "name": "save_profile",
+              "context": {
+                "username": { "@path": "/username" },
+                "confidence": { "@path": "/confidence" }
+              }
+            }
+          }
+        },
+        {
+          "id": "submit_btn_lbl",
+          "component": "Text",
+          "text": "Submit Profile Action"
+        },
+        {
+          "id": "image_preview",
+          "component": "Image",
+          "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%2040%22%3E%3Crect%20width%3D%22120%22%20height%3D%2240%22%20rx%3D%228%22%20fill%3D%22%233b82f6%22/%3E%3Ctext%20x%3D%2260%22%20y%3D%2225%22%20fill%3D%22white%22%20text-anchor%3D%22middle%22%20font-size%3D%2214%22%3EAtria%3C/text%3E%3C/svg%3E",
+          "description": "Atria inline SVG badge",
+          "variant": "smallFeature",
+          "fit": "contain"
+        },
+        {
+          "id": "media_row",
+          "component": "Row",
+          "children": ["video_placeholder", "audio_placeholder"]
+        },
+        {
+          "id": "video_placeholder",
+          "component": "Video",
+          "url": "https://example.com/walkthrough.mp4",
+          "weight": 1
+        },
+        {
+          "id": "audio_placeholder",
+          "component": "AudioPlayer",
+          "url": "https://example.com/briefing.mp3",
+          "description": "Weekly Audio Briefing",
+          "weight": 1
+        },
+        {
+          "id": "modal_demo",
+          "component": "Modal",
+          "trigger": "modal_trigger_btn",
+          "content": "modal_body_text"
+        },
+        {
+          "id": "modal_trigger_btn",
+          "component": "Button",
+          "variant": "default",
+          "child": "modal_trigger_lbl",
+          "action": {
+            "event": { "name": "modal_opened" }
+          }
+        },
+        {
+          "id": "modal_trigger_lbl",
+          "component": "Text",
+          "text": "Inspect Runtime Capabilities"
+        },
+        {
+          "id": "modal_body_text",
+          "component": "Text",
+          "text": "Modal opened cleanly in local UI state using GPUI Kit overlay panel."
+        },
+        {
+          "id": "checklist_section",
+          "component": "List",
+          "children": {
+            "componentId": "checklist_item",
+            "path": "/checklist"
+          }
+        },
+        {
+          "id": "checklist_item",
+          "component": "Text",
+          "text": {
+            "@call": "formatString",
+            "args": {
+              "value": "- [${@index()}] ${label}"
+            }
+          }
+        }
+      ]
+    }
+  }
+]

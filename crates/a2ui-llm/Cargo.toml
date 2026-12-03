@@ -1,0 +1,21 @@
+[package]
+name = "a2ui-llm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+readme = "../../README.md"
+keywords = ["a2ui", "agent", "llm", "tool-use", "artifacts"]
+categories = ["gui", "api-bindings"]
+description = "Single-source A2UI v1.0 tool definitions, prompt generation, artifact store, and atomic tool handler."
+
+[lints]
+workspace = true
+
+[dependencies]
+a2ui-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
