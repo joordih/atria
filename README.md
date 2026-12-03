@@ -97,6 +97,8 @@ cx.subscribe(&view, |_, event, _| {
 .detach();
 ```
 
+The full walkthrough covers tools, storage, versions, actions, theming and security: [docs/embedding.md](docs/embedding.md).
+
 ## Security model
 
 - The agent can only produce components and functions that the registered catalogs allow.
